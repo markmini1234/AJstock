@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Accidental nested checkout, not part of this project.
+AJ/
+
+data/cache/
+data/events/
+data/scan_latest.*
+data/scan_*.json
+data/pending_buys.json
+data/buy_plan_latest.json
+data/backtest_latest.*
+data/decision_log.jsonl
+data/panel_latest.html
+data/native_pages/
+data/native_pages2/
+data/paper_account.json

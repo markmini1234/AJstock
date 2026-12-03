@@ -1,0 +1,1 @@
+"""Local desktop-panel API."""

@@ -1,0 +1,269 @@
+{
+  "schema_version": "positive_bias.llm.v1",
+  "generated_at": "2026-11-10T21:39:17+08:00",
+  "provider": "magpie",
+  "requested_model": "group/jisu",
+  "model_used": "deepseek-v4.1-flash-1017",
+  "focus": "all",
+  "data_date": "2026-11-10",
+  "plan_id": "3ba02b9cde5fc07713e9dfee",
+  "context_summary": {
+    "as_of": "2026-11-10T21:38:24+08:00",
+    "data_date": "2026-11-10",
+    "indices": 0,
+    "market_breadth": "unavailable",
+    "sectors": 0,
+    "positions": 3,
+    "candidates": 5,
+    "intraday": 0,
+    "finance": 0,
+    "valuation": 0,
+    "data_gaps": [
+      "剔除 3 只非主数据日标的",
+      "指数行情不可用: MarketDataError: TDX /quote failed: <urlopen error [Errno 61] Connection refused>",
+      "分时特征缺失 7 只: sh601857: MarketDataError: TDX /kline/5minute failed: <urlopen error [Errno 61] Connection refused> | sh600977: MarketDataError: TDX /kline/5minute failed: <urlopen error [Errno 61] Connection refused> | sz002223: MarketDataError: TDX /kline/5minute failed: <urlopen error [Errno 61] Connection refused>",
+      "财务摘要缺失 7 只: sh601857: MarketDataError: TDX /finance failed: <urlopen error [Errno 61] Connection refused> | sh600977: MarketDataError: TDX /finance failed: <urlopen error [Errno 61] Connection refused> | sz002223: MarketDataError: TDX /finance failed: <urlopen error [Errno 61] Connection refused>",
+      "估值/趋势摘要不可用: MarketDataError: TDX /tdx/stat failed: <urlopen error [Errno 61] Connection refused>",
+      "概念板块不可用: MarketDataError: TDX /block/data/index failed: <urlopen error [Errno 61] Connection refused>",
+      "市场宽度不可用: MarketDataError: TDX /quote failed: <urlopen error [Errno 61] Connection refused>",
+      "集合竞价不可用: MarketDataError: TDX /call_auction failed: <urlopen error [Errno 61] Connection refused>"
+    ]
+  },
+  "analysis": {
+    "market_regime": {
+      "label": "neutral",
+      "summary": "指数、市场宽度、集合竞价和板块热度均不可用，无法确认大盘承接与风险偏好；现有持仓已出现硬止损和乖离破位，交易应优先风控，不宜新增仓位。",
+      "index_views": [],
+      "risks": [
+        "市场宽度、指数、竞价、板块热度数据不可用，无法判断大盘承接和板块拥挤度",
+        "买入计划信号日为2026-11-02，距当前2026-11-10已超过max_pending_sessions=1，计划严重过期",
+        "持仓sh601857触发hard_stop，sz002223触发bias_below_3pct",
+        "分时、估值、财务、概念板块数据缺失，无法验证追高、流动性和估值风险",
+        "部分计划/候选信号快照与策略阈值存在不一致，需以重新生成信号为准"
+      ]
+    },
+    "position_alerts": [
+      {
+        "code": "sh601857",
+        "name": "中国石油",
+        "level": "critical",
+        "message": "最新价11.82低于止损价11.9474，pnl_pct=-7.0024%，exit_signal=true，exit_reason=hard_stop，持有11交易日，已触发硬止损。",
+        "action": "exit"
+      },
+      {
+        "code": "sh600977",
+        "name": "中国电影",
+        "level": "info",
+        "message": "pnl_pct=10.9354%，current_bias_pct=8.8137%，exit_signal=false，趋势暂未破；但已持有11交易日，盈利10.94%未达12%移动止盈激活线，需继续盯盘。",
+        "action": "hold"
+      },
+      {
+        "code": "sz002223",
+        "name": "鱼跃医疗",
+        "level": "warning",
+        "message": "current_bias_pct=2.269%已低于bias_exit_below_pct=3.0%，exit_signal=true，exit_reason=bias_below_3pct，pnl_pct=-2.0365%，触发乖离退出。",
+        "action": "exit"
+      }
+    ],
+    "trade_recommendations": [
+      {
+        "code": "sh600757",
+        "name": "长江传媒",
+        "action": "watch",
+        "urgency": "medium",
+        "confidence": 0.95,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "计划信号日为2026-11-02，当前as_of=2026-11-10，已超过max_pending_sessions=1；无当日价格和分时数据，无法验证max_entry_price和追高限制。",
+        "constraints": "计划过期，不可按旧信号买入；需重新产生新信号；Paper-only，不修改阈值。"
+      },
+      {
+        "code": "sh603368",
+        "name": "柳药集团",
+        "action": "watch",
+        "urgency": "medium",
+        "confidence": 0.95,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "计划信号日为2026-11-02，当前as_of=2026-11-10，已超过max_pending_sessions=1；无当日行情/分时，无法验证买入窗口与追高约束。",
+        "constraints": "计划过期，不可按旧信号买入；需重新产生新信号；Paper-only。"
+      },
+      {
+        "code": "sz002956",
+        "name": "西麦食品",
+        "action": "watch",
+        "urgency": "medium",
+        "confidence": 0.95,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "计划信号日为2026-11-02，当前as_of=2026-11-10，已超过max_pending_sessions=1；缺少当日分时、估值和财务数据，无法确认承接和追高风险。",
+        "constraints": "计划过期，不可按旧信号买入；需重新产生新信号；Paper-only。"
+      },
+      {
+        "code": "sh600329",
+        "name": "达仁堂",
+        "action": "watch",
+        "urgency": "medium",
+        "confidence": 0.95,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "计划信号日为2026-11-02，当前as_of=2026-11-10，已超过max_pending_sessions=1；无当日报价，无法验证max_entry_price=43.39。",
+        "constraints": "计划过期，不可按旧信号买入；需重新产生新信号；Paper-only。"
+      },
+      {
+        "code": "sz002315",
+        "name": "焦点科技",
+        "action": "watch",
+        "urgency": "medium",
+        "confidence": 0.95,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "计划信号日为2026-11-02，当前as_of=2026-11-10，已超过max_pending_sessions=1；缺少分时与估值数据，无法验证短线承接。",
+        "constraints": "计划过期，不可按旧信号买入；需重新产生新信号；Paper-only。"
+      },
+      {
+        "code": "sz002727",
+        "name": "一心堂",
+        "action": "watch",
+        "urgency": "medium",
+        "confidence": 0.95,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "计划信号日为2026-11-02，当前as_of=2026-11-10，已超过max_pending_sessions=1；无当日行情，无法验证max_entry_price=13.81和买入窗口。",
+        "constraints": "计划过期，不可按旧信号买入；需重新产生新信号；Paper-only。"
+      },
+      {
+        "code": "sh601919",
+        "name": "中远海控",
+        "action": "watch",
+        "urgency": "medium",
+        "confidence": 0.95,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "计划信号日为2026-11-02，当前as_of=2026-11-10，已超过max_pending_sessions=1；缺少当日分时和板块热度数据，无法判断是否仍具承接。",
+        "constraints": "计划过期，不可按旧信号买入；需重新产生新信号；Paper-only。"
+      },
+      {
+        "code": "sh600887",
+        "name": "伊利股份",
+        "action": "watch",
+        "urgency": "medium",
+        "confidence": 0.95,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "计划信号日为2026-11-02，当前as_of=2026-11-10，已超过max_pending_sessions=1；无当日价格和估值数据，无法确认计划有效性。",
+        "constraints": "计划过期，不可按旧信号买入；需重新产生新信号；Paper-only。"
+      },
+      {
+        "code": "sz000400",
+        "name": "许继电气",
+        "action": "watch",
+        "urgency": "high",
+        "confidence": 0.98,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "计划信号日为2026-11-02，当前已超过max_pending_sessions=1；且信号快照ma20_bias_pct=7.762低于策略8.0下限、fast_bias_signal=false，存在规则/数据不一致。",
+        "constraints": "计划过期且信号指标不满足阈值，不买；需重新确认信号；Paper-only。"
+      },
+      {
+        "code": "sh603565",
+        "name": "中谷物流",
+        "action": "watch",
+        "urgency": "high",
+        "confidence": 0.98,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "计划信号日为2026-11-02，当前已超过max_pending_sessions=1；且信号快照ma20_bias_pct=7.104低于策略8.0下限、fast_bias_signal=false，存在规则/数据不一致。",
+        "constraints": "计划过期且信号指标不满足阈值，不买；需重新确认信号；Paper-only。"
+      },
+      {
+        "code": "sh603901",
+        "name": "永创智能",
+        "action": "watch",
+        "urgency": "high",
+        "confidence": 0.9,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "2026-11-10候选，但ma60_bias_pct=22.8804超过策略20%上限，过热风险明显；缺少分时、估值和财务数据，不宜追高。",
+        "constraints": "仅观察，不纳入买入；需等待乖离回落和新确认信号；Paper-only。"
+      },
+      {
+        "code": "sz000559",
+        "name": "万向钱潮",
+        "action": "watch",
+        "urgency": "medium",
+        "confidence": 0.8,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "2026-11-10候选且filters_passed=true，但市场宽度、指数、分时、估值和财务数据均缺失，无法验证大盘承接和追高风险。",
+        "constraints": "仅观察，暂不买入；需补充市场与分时数据并重新确认；Paper-only。"
+      },
+      {
+        "code": "sz002779",
+        "name": "中坚科技",
+        "action": "watch",
+        "urgency": "medium",
+        "confidence": 0.8,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "2026-11-10候选且filters_passed=true，但缺少分时、估值、财务和板块热度数据，且无当日市场宽度验证承接。",
+        "constraints": "仅观察，暂不买入；需补充数据并重新确认；Paper-only。"
+      },
+      {
+        "code": "sh600977",
+        "name": "中国电影",
+        "action": "hold",
+        "urgency": "medium",
+        "confidence": 0.85,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "已持仓且趋势未破，2026-11-10再次进入候选；但缺少分时和估值数据，且已持有11交易日，不追加仓位。",
+        "constraints": "按持仓规则盯盘，不追加；若触发移动止盈或趋势破坏再退出；Paper-only。"
+      },
+      {
+        "code": "sz002697",
+        "name": "红旗连锁",
+        "action": "watch",
+        "urgency": "medium",
+        "confidence": 0.9,
+        "buy_ratio": 0.0,
+        "buy_ratio_pct": 0.0,
+        "reason": "2026-11-10候选filters_passed=true，但ma20_bias_pct=5.3405低于策略8.0下限，阈值存在不一致；缺少分时和估值数据。",
+        "constraints": "仅观察，不买入；需重新确认信号阈值；Paper-only。"
+      }
+    ],
+    "overall": "大盘数据缺失，暂定neutral。持仓端优先执行风控：sh601857已触发硬止损，sz002223已触发乖离退出，均建议exit；sh600977趋势未破可hold但需盯盘。买入端所有buy_plan计划信号日均为2026-11-02，已超过max_pending_sessions=1，且无当日行情、分时、估值和财务数据，全部下调为0比例，不新增仓位；2026-11-10候选仅观察，其中永创智能乖离过热、红旗连锁和许继电气/中谷物流存在阈值或数据不一致。系统仍为Paper-only，未执行任何下单。",
+    "data_gaps": [
+      "指数行情不可用",
+      "market_breadth.status=unavailable",
+      "market_auction为空",
+      "sector_heat为空",
+      "持仓及候选的intraday分时特征缺失",
+      "finance财务摘要缺失",
+      "valuation估值摘要不可用",
+      "concepts概念板块不可用",
+      "买入计划信号停留在2026-11-02，缺少2026-11-10最新报价验证",
+      "sz000400、sh603565信号快照ma20_bias低于8.0且fast_bias_signal=false，与计划checks通过状态存在不一致",
+      "sh603901的ma60_bias_pct超过20%上限，sz002697的ma20_bias_pct低于8.0下限，候选filters_passed与策略阈值存在不一致"
+    ],
+    "validation_warnings": [],
+    "execution": {
+      "mode": "advisory_only",
+      "paper_only": true,
+      "external_orders_allowed": false
+    }
+  },
+  "usage": {
+    "completion_tokens": 8974,
+    "completion_tokens_details": {
+      "reasoning_tokens": 6134
+    },
+    "prompt_tokens": 7691,
+    "prompt_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0
+    },
+    "total_tokens": 16665
+  },
+  "decision_count": 10
+}
