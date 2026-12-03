@@ -66,7 +66,27 @@ python3 -m panel.app
 ```
 
 这是 **PySide6 原生桌面窗口**，不是浏览器标签页。应用会自动启动本地 API 子进程
-`positive_bias.api.server`，关闭窗口时一并停止自己启动的服务。左侧导航包含：
+`positive_bias.api.server`，关闭窗口时一并停止自己启动的服务。
+
+### 界面
+
+数据概览：候选、Paper 权益、TDX 链路和信号带。
+
+![数据概览](docs/screenshots/overview.png)
+
+正乖离信号：MA20/MA60、成交额量比、过滤结果和智能判断。
+
+![正乖离信号](docs/screenshots/signals.png)
+
+Paper 持仓：现价、浮动盈亏、止损线和出场判断。
+
+![Paper 持仓](docs/screenshots/positions.png)
+
+自动模式：开盘买入、盘中出场、收盘扫描和次日计划。
+
+![自动模式](docs/screenshots/auto.png)
+
+左侧导航包含：
 
 - 数据概览：候选、Paper 权益、TDX 链路和信号带；
 - LLM 智控：通过本机 Magpie 或手动配置的第三方 OpenAI 兼容接口，做持仓盯盘、大盘监控和 Paper 交易建议；
