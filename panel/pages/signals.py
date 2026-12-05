@@ -305,7 +305,7 @@ class SignalsPage(Page):
         hdr = self.table.horizontalHeader()
         hdr.setHighlightSections(False)
         hdr.setMinimumSectionSize(48)
-        for col, width in [(0, 96), (1, 72), (4, 66), (5, 118), (6, 100), (7, 68)]:
+        for col, width in [(0, 96), (1, 82), (4, 74), (5, 118), (6, 100), (7, 68)]:
             hdr.setSectionResizeMode(col, QHeaderView.Fixed)
             self.table.setColumnWidth(col, width)
         hdr.setSectionResizeMode(2, QHeaderView.Stretch)

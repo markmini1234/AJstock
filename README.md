@@ -78,11 +78,15 @@ python3 -m panel.app
 
 ![正乖离信号](docs/screenshots/signals.png)
 
-Paper 持仓：现价、浮动盈亏、止损线和出场判断。
+Paper 持仓：现价、浮动盈亏、止损阶梯和分批出场。
 
 ![Paper 持仓](docs/screenshots/positions.png)
 
-自动模式：开盘买入、盘中出场、收盘扫描和次日计划。
+LLM 智控：大盘研判、数据缺口与交易建议卡片。
+
+![LLM 智控](docs/screenshots/llm.png)
+
+自动模式：精简时间线、开盘买入、盘中出场、收盘扫描和次日计划。
 
 ![自动模式](docs/screenshots/auto.png)
 
