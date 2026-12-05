@@ -16,7 +16,9 @@ TDX_DEST="$ROOT/packaging/bin/tdx_service"
 echo "==> 1/5 检查并准备 TDX 8080 二进制"
 mkdir -p "$ROOT/packaging/bin"
 if [ -n "${TDX_SERVICE_BIN:-}" ] && [ -x "$TDX_SERVICE_BIN" ]; then
-  cp -f "$TDX_SERVICE_BIN" "$TDX_DEST"
+  if [ "$TDX_SERVICE_BIN" != "$TDX_DEST" ]; then
+    cp -f "$TDX_SERVICE_BIN" "$TDX_DEST"
+  fi
 elif [ -x "$HOME/Downloads/retire50/data/tdx_service/tdx_service" ]; then
   cp -f "$HOME/Downloads/retire50/data/tdx_service/tdx_service" "$TDX_DEST"
 elif [ -f "$HOME/Downloads/tdx/go.mod" ]; then

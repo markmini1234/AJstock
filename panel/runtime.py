@@ -24,7 +24,13 @@ def bundle_dir() -> str:
 def app_support_dir() -> str:
     if not is_frozen():
         return PROJECT_DIR
-    root = os.path.expanduser("~/Library/Application Support/PositiveBias")
+    if sys.platform == "win32":
+        base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+        root = os.path.join(base, "PositiveBias")
+    elif sys.platform == "darwin":
+        root = os.path.expanduser("~/Library/Application Support/PositiveBias")
+    else:
+        root = os.path.expanduser("~/.local/share/PositiveBias")
     os.makedirs(root, exist_ok=True)
     return root
 
@@ -56,15 +62,16 @@ def default_config_path() -> str:
 
 
 def tdx_binary_path() -> str | None:
+    exe_name = "tdx_service.exe" if sys.platform == "win32" else "tdx_service"
     env_bin = os.environ.get("TDX_SERVICE_BIN", "").strip()
     candidates = [
         env_bin,
-        os.path.join(bundle_dir(), "bin", "tdx_service"),
-        os.path.join(PROJECT_DIR, "packaging", "bin", "tdx_service"),
-        os.path.expanduser("~/Downloads/retire50/data/tdx_service/tdx_service"),
+        os.path.join(bundle_dir(), "bin", exe_name),
+        os.path.join(PROJECT_DIR, "packaging", "bin", exe_name),
+        os.path.expanduser(f"~/Downloads/retire50/data/tdx_service/{exe_name}"),
     ]
     for path in candidates:
-        if path and os.path.isfile(path) and os.access(path, os.X_OK):
+        if path and os.path.isfile(path) and (sys.platform == "win32" or os.access(path, os.X_OK)):
             return path
     return None
 

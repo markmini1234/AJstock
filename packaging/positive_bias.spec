@@ -1,11 +1,17 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for the 正乖离 macOS .app bundle (includes TDX 8080 binary)."""
+"""Cross-platform PyInstaller spec for macOS (.app) and Windows (.exe folder)."""
 
 import os
+import sys
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
-ICON = os.path.join(ROOT, "packaging", "AppIcon.icns")
-TDX_BIN = os.path.join(ROOT, "packaging", "bin", "tdx_service")
+IS_MAC = sys.platform == "darwin"
+IS_WIN = sys.platform == "win32"
+
+ICON_MAC = os.path.join(ROOT, "packaging", "AppIcon.icns")
+ICON_WIN = os.path.join(ROOT, "packaging", "AppIcon.ico")
+TDX_NAME = "tdx_service.exe" if IS_WIN else "tdx_service"
+TDX_BIN = os.path.join(ROOT, "packaging", "bin", TDX_NAME)
 
 datas = [
     (os.path.join(ROOT, "config.json"), "."),
@@ -13,6 +19,7 @@ datas = [
 ]
 if os.path.isfile(os.path.join(ROOT, "data", "concept_heat.example.json")):
     datas.append((os.path.join(ROOT, "data", "concept_heat.example.json"), "data"))
+
 binaries = []
 if os.path.isfile(TDX_BIN):
     binaries.append((TDX_BIN, "bin"))
@@ -62,6 +69,7 @@ a = Analysis(
         "positive_bias.data.events",
         "positive_bias.data.universe",
         "zoneinfo",
+        "tzdata",
     ],
     hookspath=[],
     hooksconfig={},
@@ -88,6 +96,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon=(ICON_WIN if (IS_WIN and os.path.isfile(ICON_WIN)) else None),
 )
 
 coll = COLLECT(
@@ -99,17 +108,18 @@ coll = COLLECT(
     name="正乖离",
 )
 
-app = BUNDLE(
-    coll,
-    name="正乖离.app",
-    icon=ICON if os.path.isfile(ICON) else None,
-    bundle_identifier="com.positivebias.tdxpanel",
-    info_plist={
-        "CFBundleName": "正乖离",
-        "CFBundleDisplayName": "正乖离",
-        "CFBundleShortVersionString": "1.0.0",
-        "CFBundleVersion": "1.0.0",
-        "NSHighResolutionCapable": True,
-        "LSMinimumSystemVersion": "12.0",
-    },
-)
+if IS_MAC:
+    app = BUNDLE(
+        coll,
+        name="正乖离.app",
+        icon=ICON_MAC if os.path.isfile(ICON_MAC) else None,
+        bundle_identifier="com.positivebias.tdxpanel",
+        info_plist={
+            "CFBundleName": "正乖离",
+            "CFBundleDisplayName": "正乖离",
+            "CFBundleShortVersionString": "1.0.0",
+            "CFBundleVersion": "1.0.0",
+            "NSHighResolutionCapable": True,
+            "LSMinimumSystemVersion": "12.0",
+        },
+    )

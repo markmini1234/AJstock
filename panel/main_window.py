@@ -80,6 +80,9 @@ class TdxServiceManager(QThread):
         os.makedirs(work_dir, exist_ok=True)
         env = os.environ.copy()
         env.setdefault("TDX_POOL_SIZE", "6")
+        popen_kwargs: dict[str, Any] = {}
+        if sys.platform == "win32":
+            popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
         try:
             log_path = os.path.join(work_dir, "tdx_service.log")
             self._log_handle = open(log_path, "a", encoding="utf-8")
@@ -90,6 +93,7 @@ class TdxServiceManager(QThread):
                 stdout=self._log_handle,
                 stderr=subprocess.STDOUT,
                 stdin=subprocess.DEVNULL,
+                **popen_kwargs,
             )
         except Exception as exc:  # noqa: BLE001
             self.failed.emit(f"启动 TDX 8080 失败：{exc}")
@@ -185,12 +189,16 @@ class ServerManager(QThread):
                 self.config_path,
             ]
             cwd = PROJECT_DIR
+        popen_kwargs: dict[str, Any] = {}
+        if sys.platform == "win32":
+            popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
         try:
             self.proc = subprocess.Popen(
                 command,
                 cwd=cwd,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
+                **popen_kwargs,
             )
         except Exception as exc:  # noqa: BLE001
             self.failed.emit(f"启动 API 服务失败：{exc}")
