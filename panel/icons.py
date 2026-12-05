@@ -36,6 +36,14 @@ _PATHS: dict[str, str] = {
         '<path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'
         '<path d="M3 13h18"/>'
     ),
+    "strategy": (
+        '<line x1="4" y1="7" x2="20" y2="7"/>'
+        '<line x1="4" y1="12" x2="20" y2="12"/>'
+        '<line x1="4" y1="17" x2="20" y2="17"/>'
+        '<circle cx="9" cy="7" r="2"/>'
+        '<circle cx="15" cy="12" r="2"/>'
+        '<circle cx="10" cy="17" r="2"/>'
+    ),
     "backtest": (
         '<path d="M3 3v18h18"/>'
         '<path d="M7 15l4-5 3 3 5-6"/>'

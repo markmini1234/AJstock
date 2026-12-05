@@ -88,6 +88,21 @@ class ApiClient:
     def bars(self, code: str) -> dict[str, Any]:
         return self._open("GET", f"/api/bars/{code}")
 
+    def strategy_state(self) -> dict[str, Any]:
+        return self._open("GET", "/api/strategy")
+
+    def strategy_save(self, body: dict[str, Any]) -> dict[str, Any]:
+        return self._open("POST", "/api/actions/strategy-save", body)
+
+    def strategy_profile_save(self, body: dict[str, Any]) -> dict[str, Any]:
+        return self._open("POST", "/api/actions/strategy-profile-save", body)
+
+    def strategy_profile_activate(self, profile_id: str) -> dict[str, Any]:
+        return self._open("POST", "/api/actions/strategy-profile-activate", {"id": profile_id})
+
+    def strategy_profile_delete(self, profile_id: str) -> dict[str, Any]:
+        return self._open("POST", "/api/actions/strategy-profile-delete", {"id": profile_id})
+
 
 class _Signals(QObject):
     done = Signal(str, object)

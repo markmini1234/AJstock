@@ -33,6 +33,7 @@ from panel.pages import (
     PlanPage,
     PositionsPage,
     SignalsPage,
+    StrategyPage,
     TdxPage,
 )
 from panel.runtime import default_config_path, is_frozen, tdx_binary_path, tdx_work_dir
@@ -41,7 +42,7 @@ from panel.widgets import NavPanel
 
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PANEL_API_VERSION = 4
+PANEL_API_VERSION = 5
 TDX_DEFAULT_URL = "http://127.0.0.1:8080"
 
 
@@ -247,6 +248,7 @@ class MainWindow(QMainWindow):
             ("正乖离信号", "signals", SignalsPage(self.worker, on_navigate=self.navigate_to)),
             ("买入计划", "plan", PlanPage(self.worker)),
             ("Paper 持仓", "positions", PositionsPage(self.worker)),
+            ("策略管理", "strategy", StrategyPage(self.worker)),
             ("策略回测", "backtest", BacktestPage(self.worker)),
             ("TDX 链路", "tdx", TdxPage(self.worker)),
             ("动作执行", "actions", ActionsPage(self.worker)),

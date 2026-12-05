@@ -63,6 +63,7 @@ a = Analysis(
         "positive_bias.services.planner",
         "positive_bias.services.paper",
         "positive_bias.services.backtest",
+        "positive_bias.services.strategy",
         "positive_bias.data.tdx",
         "positive_bias.data.eastmoney",
         "positive_bias.data.tencent",

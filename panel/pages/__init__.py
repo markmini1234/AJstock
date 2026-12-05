@@ -20,6 +20,7 @@ from panel.pages.overview import OverviewPage
 from panel.pages.plan import PlanPage
 from panel.pages.positions import PositionsPage
 from panel.pages.signals import SignalsPage
+from panel.pages.strategy import StrategyPage
 from panel.pages.tdx import TdxPage
 
 __all__ = [
@@ -36,6 +37,7 @@ __all__ = [
     "PositionsPage",
     "SettingsPage",
     "SignalsPage",
+    "StrategyPage",
     "TdxPage",
     "WatchPage",
     "advice_text",

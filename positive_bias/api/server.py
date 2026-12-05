@@ -32,6 +32,13 @@ from positive_bias.services.llm import (
 )
 from positive_bias.services.panel import render_panel
 from positive_bias.services.panel_data import build_panel_data, load_cached_bars
+from positive_bias.services.strategy import (
+    activate_strategy_profile_action,
+    delete_strategy_profile_action,
+    save_active_strategy_action,
+    save_strategy_profile_action,
+    strategy_state,
+)
 
 
 JOB_ACTIONS = {
@@ -50,6 +57,12 @@ PAPER_ACTIONS = {
 LLM_ACTIONS = {
     "llm-config": llm_config_action,
     "llm-model": llm_model_action,
+}
+STRATEGY_ACTIONS = {
+    "strategy-save": save_active_strategy_action,
+    "strategy-profile-save": save_strategy_profile_action,
+    "strategy-profile-activate": activate_strategy_profile_action,
+    "strategy-profile-delete": delete_strategy_profile_action,
 }
 
 _PANEL_LOCK = threading.RLock()
@@ -130,6 +143,9 @@ def make_handler(config_path: str, jobs: JobManager):
                 if path == "/api/llm":
                     self._send(llm_status(load_config(config_path)))
                     return
+                if path == "/api/strategy":
+                    self._send(strategy_state(load_config(config_path)))
+                    return
                 if path.startswith("/api/bars/"):
                     code = path.rsplit("/", 1)[-1]
                     bars = load_cached_bars(load_config(config_path), code, limit=60)
@@ -140,7 +156,7 @@ def make_handler(config_path: str, jobs: JobManager):
                     self._send(
                         {
                             "ok": True,
-                            "panel_api": 4,
+                            "panel_api": 5,
                             "capabilities": [
                                 "panel",
                                 "jobs",
@@ -149,6 +165,7 @@ def make_handler(config_path: str, jobs: JobManager):
                                 "llm",
                                 "llm-config",
                                 "llm-analyze",
+                                "strategy",
                             ],
                             "tdx": data.get("tdx"),
                             "strategy_name": data.get("strategy_name"),
@@ -177,7 +194,16 @@ def make_handler(config_path: str, jobs: JobManager):
                 return
             origin = self.headers.get("Origin")
             host = self.headers.get("Host", "").lower()
-            if host not in {"127.0.0.1:8800", "localhost:8800", "[::1]:8800"}:
+            port = getattr(self.server, "server_port", 8800)
+            allowed_hosts = {
+                f"127.0.0.1:{port}",
+                f"localhost:{port}",
+                f"[::1]:{port}",
+                "127.0.0.1:8800",
+                "localhost:8800",
+                "[::1]:8800",
+            }
+            if host not in allowed_hosts:
                 self._send({"error": "invalid local Host"}, 403)
                 return
             if origin:
@@ -196,6 +222,10 @@ def make_handler(config_path: str, jobs: JobManager):
                     return
                 if action in LLM_ACTIONS:
                     self._send(LLM_ACTIONS[action](cfg, body))
+                    _clear_panel_cache()
+                    return
+                if action in STRATEGY_ACTIONS:
+                    self._send(STRATEGY_ACTIONS[action](cfg, body))
                     _clear_panel_cache()
                     return
                 if action in JOB_ACTIONS:

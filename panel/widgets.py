@@ -204,7 +204,7 @@ class NavPanel(QFrame):
     GROUPS: list[tuple[str, list[str]]] = [
         ("监控", ["overview", "llm"]),
         ("交易", ["signals", "plan", "positions"]),
-        ("研究", ["backtest", "logs"]),
+        ("研究", ["strategy", "backtest", "logs"]),
         ("系统", ["tdx", "actions", "auto"]),
     ]
 
