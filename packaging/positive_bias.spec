@@ -9,7 +9,10 @@ TDX_BIN = os.path.join(ROOT, "packaging", "bin", "tdx_service")
 
 datas = [
     (os.path.join(ROOT, "config.json"), "."),
+    (os.path.join(ROOT, "data", "universe_hs.json"), "data"),
 ]
+if os.path.isfile(os.path.join(ROOT, "data", "concept_heat.example.json")):
+    datas.append((os.path.join(ROOT, "data", "concept_heat.example.json"), "data"))
 binaries = []
 if os.path.isfile(TDX_BIN):
     binaries.append((TDX_BIN, "bin"))

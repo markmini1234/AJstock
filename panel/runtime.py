@@ -33,6 +33,14 @@ def default_config_path() -> str:
     if not is_frozen():
         return os.path.join(PROJECT_DIR, "config.json")
     root = app_support_dir()
+    data_root = os.path.join(root, "data")
+    os.makedirs(data_root, exist_ok=True)
+    bundled_universe = os.path.join(bundle_dir(), "data", "universe_hs.json")
+    target_universe = os.path.join(data_root, "universe_hs.json")
+    if os.path.isfile(bundled_universe) and not os.path.exists(target_universe):
+        import shutil
+
+        shutil.copy2(bundled_universe, target_universe)
     target = os.path.join(root, "config.json")
     if not os.path.exists(target):
         template = os.path.join(bundle_dir(), "config.json")
@@ -40,8 +48,7 @@ def default_config_path() -> str:
         if os.path.exists(template):
             with open(template, "r", encoding="utf-8") as handle:
                 cfg = json.load(handle)
-        cfg.setdefault("data", {})["data_dir"] = os.path.join(root, "data")
-        os.makedirs(os.path.join(root, "data"), exist_ok=True)
+        cfg.setdefault("data", {})["data_dir"] = data_root
         with open(target, "w", encoding="utf-8") as handle:
             json.dump(cfg, handle, ensure_ascii=False, indent=2)
             handle.write("\n")
