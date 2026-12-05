@@ -137,7 +137,7 @@
     "max_tokens": 16384,
     "temperature": 0.0,
     "auto_review": true,
-    "context_candidates": 12,
+    "context_candidates": 30,
     "context_intraday": 24,
     "context_finance": 24,
     "context_sector_blocks": 8,

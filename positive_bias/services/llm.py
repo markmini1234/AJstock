@@ -726,7 +726,7 @@ def build_llm_context(cfg: dict[str, Any], focus: str) -> tuple[dict[str, Any], 
     candidate_items = [
         dict(item)
         for item in (panel.get("signals") or [])[
-            : int(llm_cfg.get("context_candidates", 12))
+            : int(llm_cfg.get("context_candidates", 30))
         ]
         if item.get("code")
     ]

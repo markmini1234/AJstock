@@ -267,6 +267,8 @@ def load_cached_bars(cfg: dict[str, Any], code: str, limit: int = 60) -> list[di
         return []
     candidates.sort(key=lambda path: os.path.getmtime(path), reverse=True)
     raw = load_json(candidates[0], [])
+    if isinstance(raw, dict):
+        raw = raw.get("bars") or []
     if not isinstance(raw, list) or not raw:
         return []
     closes: list[float] = []

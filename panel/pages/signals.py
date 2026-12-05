@@ -51,6 +51,7 @@ class SignalsPage(Page):
         self._plans_by_code: dict[str, dict[str, Any]] = {}
         self._held_codes: set[str] = set()
         self._advice: dict[str, dict[str, Any]] = {}
+        self._llm_has_run: bool = False
         self._selected_code: str = ""
         self._bars_cache: dict[str, list[dict[str, Any]]] = {}
 
@@ -178,6 +179,7 @@ class SignalsPage(Page):
         }
         llm = data.get("llm") or {}
         self._advice = llm.get("trade_advice") or {}
+        self._llm_has_run = bool(llm.get("generated_at"))
 
         model = llm.get("model_used") or "未运行"
         gen = str(llm.get("generated_at") or "")
@@ -282,8 +284,12 @@ class SignalsPage(Page):
 
             adv = self._advice.get(code)
             c6 = QTableWidgetItem()
-            c6.setData(Qt.UserRole, action_tag_spec(adv, "待分析"))
-            c6.setToolTip(advice_tip(adv))
+            fallback_lbl = "未送审" if self._llm_has_run else "待分析"
+            c6.setData(Qt.UserRole, action_tag_spec(adv, fallback_lbl))
+            c6.setToolTip(
+                advice_tip(adv)
+                or ("上次 LLM 分析未覆盖该标的（可能超出 context_candidates 上限），重新运行分析即可覆盖" if self._llm_has_run else "")
+            )
             self.table.setItem(row, 6, c6)
 
             plan = self._plans_by_code.get(code)
@@ -305,7 +311,7 @@ class SignalsPage(Page):
         hdr = self.table.horizontalHeader()
         hdr.setHighlightSections(False)
         hdr.setMinimumSectionSize(48)
-        for col, width in [(0, 96), (1, 82), (4, 74), (5, 118), (6, 100), (7, 68)]:
+        for col, width in [(0, 96), (1, 92), (4, 74), (5, 118), (6, 100), (7, 68)]:
             hdr.setSectionResizeMode(col, QHeaderView.Fixed)
             self.table.setColumnWidth(col, width)
         hdr.setSectionResizeMode(2, QHeaderView.Stretch)
