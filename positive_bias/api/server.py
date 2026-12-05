@@ -31,7 +31,7 @@ from positive_bias.services.llm import (
     llm_status,
 )
 from positive_bias.services.panel import render_panel
-from positive_bias.services.panel_data import build_panel_data
+from positive_bias.services.panel_data import build_panel_data, load_cached_bars
 
 
 JOB_ACTIONS = {
@@ -129,6 +129,11 @@ def make_handler(config_path: str, jobs: JobManager):
                     return
                 if path == "/api/llm":
                     self._send(llm_status(load_config(config_path)))
+                    return
+                if path.startswith("/api/bars/"):
+                    code = path.rsplit("/", 1)[-1]
+                    bars = load_cached_bars(load_config(config_path), code, limit=60)
+                    self._send({"code": code, "bars": bars})
                     return
                 if path == "/api/health":
                     data = _panel_data(config_path)

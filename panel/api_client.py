@@ -85,6 +85,9 @@ class ApiClient:
     def llm_save_config(self, body: dict[str, Any]) -> dict[str, Any]:
         return self._open("POST", "/api/actions/llm-config", body)
 
+    def bars(self, code: str) -> dict[str, Any]:
+        return self._open("GET", f"/api/bars/{code}")
+
 
 class _Signals(QObject):
     done = Signal(str, object)

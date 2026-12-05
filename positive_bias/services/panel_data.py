@@ -201,6 +201,11 @@ def build_panel_data(cfg: dict[str, Any], *, probe_tdx: bool = True) -> dict[str
             "model_used": llm_latest.get("model_used"),
             "trade_advice": llm_trade_advice,
             "position_alerts": llm_position_alerts,
+            "market_regime": llm_analysis.get("market_regime") or {},
+            "overall": llm_analysis.get("overall") or "",
+            "data_gaps": llm_analysis.get("data_gaps")
+            or (llm_latest.get("context_summary") or {}).get("data_gaps")
+            or [],
             "evaluation": llm_evaluation.get("summary", {}) if isinstance(llm_evaluation, dict) else {},
         },
         "backtest": {
@@ -242,3 +247,54 @@ def build_panel_data(cfg: dict[str, Any], *, probe_tdx: bool = True) -> dict[str
             "mode": "paper",
         },
     }
+
+
+def load_cached_bars(cfg: dict[str, Any], code: str, limit: int = 60) -> list[dict[str, Any]]:
+    """Read cached daily bars for a stock and compute MA20/MA60 for chart display."""
+    safe_code = "".join(ch for ch in str(code or "").lower() if ch.isalnum())
+    if not safe_code:
+        return []
+    cache_dir = os.path.join(data_dir(cfg), "cache")
+    if not os.path.isdir(cache_dir):
+        return []
+    prefix = f"{safe_code}_"
+    candidates = [
+        os.path.join(cache_dir, name)
+        for name in os.listdir(cache_dir)
+        if name.startswith(prefix) and name.endswith(".json")
+    ]
+    if not candidates:
+        return []
+    candidates.sort(key=lambda path: os.path.getmtime(path), reverse=True)
+    raw = load_json(candidates[0], [])
+    if not isinstance(raw, list) or not raw:
+        return []
+    closes: list[float] = []
+    enriched: list[dict[str, Any]] = []
+    for bar in raw:
+        if not isinstance(bar, dict):
+            continue
+        try:
+            close = float(bar.get("close") or 0.0)
+            open_price = float(bar.get("open") or close)
+            high = float(bar.get("high") or max(open_price, close))
+            low = float(bar.get("low") or min(open_price, close))
+        except (TypeError, ValueError):
+            continue
+        closes.append(close)
+        ma20 = round(sum(closes[-20:]) / 20.0, 4) if len(closes) >= 20 else None
+        ma60 = round(sum(closes[-60:]) / 60.0, 4) if len(closes) >= 60 else None
+        enriched.append(
+            {
+                "date": str(bar.get("date") or ""),
+                "open": open_price,
+                "high": high,
+                "low": low,
+                "close": close,
+                "volume": float(bar.get("volume") or 0.0),
+                "amount": float(bar.get("amount") or 0.0),
+                "ma20": ma20,
+                "ma60": ma60,
+            }
+        )
+    return enriched[-max(1, int(limit)) :]
