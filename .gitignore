@@ -17,3 +17,7 @@ data/panel_latest.html
 data/native_pages/
 data/native_pages2/
 data/paper_account.json
+build/
+dist/
+packaging/bin/
+packaging/AppIcon.iconset/

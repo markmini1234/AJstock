@@ -35,12 +35,88 @@ from panel.pages import (
     SignalsPage,
     TdxPage,
 )
+from panel.runtime import default_config_path, is_frozen, tdx_binary_path, tdx_work_dir
 from panel.theme import AMBER, BG, DN, FONT_MONO, T2, T3, UP, WARN
 from panel.widgets import NavPanel
 
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PANEL_API_VERSION = 4
+TDX_DEFAULT_URL = "http://127.0.0.1:8080"
+
+
+def _tdx_healthy(url: str = TDX_DEFAULT_URL, timeout: float = 1.5) -> bool:
+    try:
+        with urllib.request.urlopen(url.rstrip("/") + "/", timeout=timeout) as response:
+            if response.status != 200:
+                return False
+            body = response.read().decode("utf-8", errors="ignore")
+            return '"status":"running"' in body or '"status": "running"' in body or "running" in body
+    except Exception:
+        return False
+
+
+class TdxServiceManager(QThread):
+    ready = Signal(bool)
+    failed = Signal(str)
+
+    def __init__(self, url: str = TDX_DEFAULT_URL, parent=None) -> None:
+        super().__init__(parent)
+        self.url = url.rstrip("/")
+        self.proc: subprocess.Popen | None = None
+        self.external = False
+        self._log_handle = None
+
+    def run(self) -> None:
+        if _tdx_healthy(self.url, timeout=1.5):
+            self.external = True
+            self.ready.emit(True)
+            return
+        binary = tdx_binary_path()
+        if not binary:
+            self.failed.emit("未找到本地 TDX 服务程序")
+            return
+        work_dir = tdx_work_dir()
+        os.makedirs(work_dir, exist_ok=True)
+        env = os.environ.copy()
+        env.setdefault("TDX_POOL_SIZE", "6")
+        try:
+            log_path = os.path.join(work_dir, "tdx_service.log")
+            self._log_handle = open(log_path, "a", encoding="utf-8")
+            self.proc = subprocess.Popen(
+                [binary],
+                cwd=work_dir,
+                env=env,
+                stdout=self._log_handle,
+                stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL,
+            )
+        except Exception as exc:  # noqa: BLE001
+            self.failed.emit(f"启动 TDX 8080 失败：{exc}")
+            return
+        for _ in range(30):
+            if _tdx_healthy(self.url, timeout=1.0):
+                self.ready.emit(False)
+                return
+            if self.proc.poll() is not None:
+                self.failed.emit(f"TDX 8080 进程退出，代码 {self.proc.returncode}")
+                return
+            time.sleep(0.5)
+        self.failed.emit("TDX 8080 15 秒内未就绪")
+
+    def stop(self) -> None:
+        if not self.external and self.proc and self.proc.poll() is None:
+            self.proc.terminate()
+            try:
+                self.proc.wait(timeout=4)
+            except Exception:
+                self.proc.kill()
+        if self._log_handle is not None:
+            try:
+                self._log_handle.close()
+            except Exception:
+                pass
+            self._log_handle = None
 
 
 def _health(port: int, timeout: float = 1.0) -> dict | None:
@@ -88,19 +164,31 @@ class ServerManager(QThread):
             self.external = True
             self.ready.emit(True)
             return
-        command = [
-            sys.executable,
-            "-m",
-            "positive_bias.api.server",
-            "--port",
-            str(self.port),
-            "--config",
-            self.config_path,
-        ]
+        if is_frozen():
+            command = [
+                sys.executable,
+                "--serve",
+                "--port",
+                str(self.port),
+                "--config",
+                self.config_path,
+            ]
+            cwd = os.path.dirname(os.path.abspath(self.config_path))
+        else:
+            command = [
+                sys.executable,
+                "-m",
+                "positive_bias.api.server",
+                "--port",
+                str(self.port),
+                "--config",
+                self.config_path,
+            ]
+            cwd = PROJECT_DIR
         try:
             self.proc = subprocess.Popen(
                 command,
-                cwd=PROJECT_DIR,
+                cwd=cwd,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
@@ -131,7 +219,7 @@ class MainWindow(QMainWindow):
     def __init__(self, port: int = 8800, config_path: str | None = None) -> None:
         super().__init__()
         self.port = choose_api_port(port)
-        self.config_path = config_path or os.path.join(PROJECT_DIR, "config.json")
+        self.config_path = config_path or default_config_path()
         self.setWindowTitle("正乖离趋势延续 · TDX 管理面板")
         self.resize(1380, 860)
         self.setMinimumSize(1040, 680)
@@ -201,6 +289,12 @@ class MainWindow(QMainWindow):
 
         self._ready = False
         self.nav.select(0)
+
+        self.tdx_manager = TdxServiceManager(TDX_DEFAULT_URL, self)
+        self.tdx_manager.ready.connect(self._tdx_ready)
+        self.tdx_manager.failed.connect(self._tdx_failed)
+        self.tdx_manager.start()
+
         self.server = ServerManager(self.port, self.config_path, self)
         self.server.ready.connect(self._server_ready)
         self.server.failed.connect(self._server_failed)
@@ -271,6 +365,17 @@ class MainWindow(QMainWindow):
             self.nav.set_badge("auto", "", "mut")
             self.nav.set_auto_state("未开启", T3)
 
+    def _tdx_ready(self, external: bool) -> None:
+        tag = "复用 8080" if external else "自启 8080"
+        self.nav.set_tdx_state(tag, DN)
+        if self._ready:
+            self._refresh_current()
+
+    def _tdx_failed(self, message: str) -> None:
+        self.nav.set_tdx_state("离线", WARN)
+        if self.status_route.text() == "":
+            self.status_route.setText(message)
+
     def _server_ready(self, external: bool) -> None:
         self._ready = True
         source = "复用已有服务" if external else "自启子进程"
@@ -293,4 +398,5 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event) -> None:  # noqa: N802
         self.server.stop()
+        self.tdx_manager.stop()
         super().closeEvent(event)
