@@ -8,8 +8,8 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
-    QFormLayout,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -112,9 +112,12 @@ class LlmPage(Page):
         drawer_l.setSpacing(10)
 
         self.third_party_box = QWidget()
-        tp_form = QFormLayout(self.third_party_box)
-        tp_form.setContentsMargins(0, 0, 0, 0)
-        tp_form.setSpacing(8)
+        self.third_party_box.setStyleSheet("background: transparent;")
+        tp_grid = QGridLayout(self.third_party_box)
+        tp_grid.setContentsMargins(0, 0, 0, 4)
+        tp_grid.setHorizontalSpacing(16)
+        tp_grid.setVerticalSpacing(10)
+
         self.base_url_input = QLineEdit()
         self.base_url_input.setPlaceholderText("https://api.example.com/v1")
         self.fallback_model_input = QLineEdit()
@@ -126,11 +129,25 @@ class LlmPage(Page):
         self.api_key_input.setPlaceholderText("留空则保留已保存密钥")
         self.third_party_key_status = QLabel("密钥未配置")
         self.third_party_key_status.setObjectName("pageSub")
-        tp_form.addRow("Base URL", self.base_url_input)
-        tp_form.addRow("备用模型", self.fallback_model_input)
-        tp_form.addRow("Key 环境变量", self.api_key_env_input)
-        tp_form.addRow("API Key", self.api_key_input)
-        tp_form.addRow("鉴权状态", self.third_party_key_status)
+
+        def _lbl(text: str) -> QLabel:
+            lbl = QLabel(text)
+            lbl.setStyleSheet(f"color:{T2}; font-size:12px;")
+            lbl.setFixedWidth(84)
+            return lbl
+
+        tp_grid.addWidget(_lbl("Base URL"), 0, 0)
+        tp_grid.addWidget(self.base_url_input, 0, 1)
+        tp_grid.addWidget(_lbl("备用模型"), 0, 2)
+        tp_grid.addWidget(self.fallback_model_input, 0, 3)
+        tp_grid.addWidget(_lbl("Key 环境变量"), 1, 0)
+        tp_grid.addWidget(self.api_key_env_input, 1, 1)
+        tp_grid.addWidget(_lbl("API Key"), 1, 2)
+        tp_grid.addWidget(self.api_key_input, 1, 3)
+        tp_grid.addWidget(_lbl("鉴权状态"), 2, 0)
+        tp_grid.addWidget(self.third_party_key_status, 2, 1, 1, 3)
+        tp_grid.setColumnStretch(1, 1)
+        tp_grid.setColumnStretch(3, 1)
         self.third_party_box.hide()
         drawer_l.addWidget(self.third_party_box)
 
@@ -140,20 +157,28 @@ class LlmPage(Page):
         self.timeout_input.setRange(1, 600)
         self.timeout_input.setDecimals(0)
         self.timeout_input.setSuffix(" 秒")
+        self.timeout_input.setMinimumWidth(96)
         self.max_tokens_input = QSpinBox()
         self.max_tokens_input.setRange(256, 65536)
         self.max_tokens_input.setSingleStep(512)
+        self.max_tokens_input.setMinimumWidth(104)
         self.temperature_input = QDoubleSpinBox()
         self.temperature_input.setRange(0.0, 2.0)
         self.temperature_input.setSingleStep(0.1)
         self.temperature_input.setDecimals(1)
-        limits.addWidget(QLabel("超时"))
+        self.temperature_input.setMinimumWidth(84)
+        t_lbl = _lbl("超时")
+        limits.addWidget(t_lbl)
         limits.addWidget(self.timeout_input)
-        limits.addSpacing(8)
-        limits.addWidget(QLabel("Max tokens"))
+        limits.addSpacing(12)
+        m_lbl = QLabel("Max tokens")
+        m_lbl.setStyleSheet(f"color:{T2}; font-size:12px;")
+        limits.addWidget(m_lbl)
         limits.addWidget(self.max_tokens_input)
-        limits.addSpacing(8)
-        limits.addWidget(QLabel("Temperature"))
+        limits.addSpacing(12)
+        temp_lbl = QLabel("Temperature")
+        temp_lbl.setStyleSheet(f"color:{T2}; font-size:12px;")
+        limits.addWidget(temp_lbl)
         limits.addWidget(self.temperature_input)
         limits.addStretch(1)
         drawer_l.addLayout(limits)
@@ -456,6 +481,8 @@ class LlmPage(Page):
     def _apply_provider(self, provider: str, provider_config: dict[str, Any]) -> None:
         self._syncing = True
         self.model_combo.setEditable(provider == "third_party")
+        if provider == "third_party" and self.model_combo.lineEdit() is not None:
+            self.model_combo.lineEdit().setPlaceholderText("输入模型名，例如 gpt-4o / deepseek-chat")
         self.third_party_box.setVisible(provider == "third_party")
         if provider == "third_party" and not self.drawer.isVisible():
             self.adv_btn.setChecked(True)
