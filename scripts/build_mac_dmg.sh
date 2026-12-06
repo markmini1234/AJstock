@@ -46,12 +46,27 @@ rm -rf "$STAGE_DIR" "$DMG_PATH"
 mkdir -p "$STAGE_DIR"
 cp -R "$APP_BUNDLE" "$STAGE_DIR/"
 ln -s /Applications "$STAGE_DIR/Applications"
-hdiutil create \
-  -volname "$APP_NAME" \
-  -srcfolder "$STAGE_DIR" \
-  -ov \
-  -format UDZO \
-  "$DMG_PATH"
+# hdiutil 在 CI 的 Intel runner 上偶发 "Resource busy"，清理残留挂载并重试
+for attempt in 1 2 3 4 5; do
+  for vol in /Volumes/"$APP_NAME"*; do
+    [ -d "$vol" ] && hdiutil detach "$vol" -force >/dev/null 2>&1 || true
+  done
+  sync
+  if hdiutil create \
+      -volname "$APP_NAME" \
+      -srcfolder "$STAGE_DIR" \
+      -ov \
+      -format UDZO \
+      "$DMG_PATH"; then
+    break
+  fi
+  if [ "$attempt" = "5" ]; then
+    echo "✗ hdiutil create 连续 5 次失败" >&2
+    exit 1
+  fi
+  echo "    hdiutil 第 ${attempt} 次失败，5 秒后重试…"
+  sleep 5
+done
 
 rm -rf "$STAGE_DIR"
 echo ""
